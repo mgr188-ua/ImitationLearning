@@ -1,0 +1,46 @@
+# Sala de 12 x 9 m: rejilla de columnas, un cajon central y una caja vertical.
+scenarios:
+- name: cajon_central
+  description: el cajon central y una caja tapan la recta
+  start:
+  - 1.0
+  - 4.5
+  - 0.0
+  goal:
+  - 11.0
+  - 4.5
+  ref_length: 11.2
+  timeout: 170.0
+- name: esquina_a_esquina
+  description: cruza entre las columnas
+  start:
+  - 1.0
+  - 1.0
+  - 0.0
+  goal:
+  - 11.0
+  - 8.0
+  ref_length: 13.37
+  timeout: 195.0
+- name: vuelta
+  description: cruce en sentido contrario
+  start:
+  - 11.0
+  - 1.0
+  - 3.1416
+  goal:
+  - 1.0
+  - 8.0
+  ref_length: 13.31
+  timeout: 194.0
+- name: rodear_cajon
+  description: el cajon esta justo entre origen y meta
+  start:
+  - 5.0
+  - 2.5
+  - 1.5708
+  goal:
+  - 5.0
+  - 7.5
+  ref_length: 5.66
+  timeout: 106.0

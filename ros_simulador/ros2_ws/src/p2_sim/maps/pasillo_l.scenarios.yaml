@@ -1,0 +1,24 @@
+# Pasillo en L de 1.2 m de ancho: baja y gira a la derecha.
+scenarios:
+- name: esquina
+  description: recorre el pasillo y gira en la esquina
+  start:
+  - 1.2
+  - 8.0
+  - -1.5708
+  goal:
+  - 9.0
+  - 1.2
+  ref_length: 14.16
+  timeout: 204.0
+- name: vuelta
+  description: el mismo recorrido al reves
+  start:
+  - 9.0
+  - 1.2
+  - 3.1416
+  goal:
+  - 1.2
+  - 8.0
+  ref_length: 14.16
+  timeout: 204.0

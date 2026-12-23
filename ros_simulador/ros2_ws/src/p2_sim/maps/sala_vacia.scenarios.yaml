@@ -1,0 +1,46 @@
+# Sala vacia de 7 x 9 m (vertical): ir recto, en diagonal y girar.
+scenarios:
+- name: recto_vertical
+  description: meta al frente, 7 m
+  start:
+  - 3.5
+  - 1.0
+  - 1.5708
+  goal:
+  - 3.5
+  - 8.0
+  ref_length: 7.0
+  timeout: 121.0
+- name: diagonal
+  description: sale mirando a la derecha; meta abajo a la derecha
+  start:
+  - 1.0
+  - 8.0
+  - 0.0
+  goal:
+  - 6.0
+  - 1.0
+  ref_length: 9.07
+  timeout: 145.0
+- name: meta_detras
+  description: la meta queda a la espalda
+  start:
+  - 5.5
+  - 3.5
+  - -1.5708
+  goal:
+  - 5.5
+  - 6.5
+  ref_length: 3.0
+  timeout: 75.0
+- name: lateral
+  description: sale mirando arriba; meta arriba a la izquierda
+  start:
+  - 6.0
+  - 2.0
+  - 1.5708
+  goal:
+  - 1.0
+  - 6.5
+  ref_length: 6.86
+  timeout: 120.0

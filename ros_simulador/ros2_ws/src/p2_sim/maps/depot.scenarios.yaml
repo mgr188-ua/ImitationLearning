@@ -1,0 +1,57 @@
+# Escenarios para el mapa base depot del TurtleBot 4. El primero parte de la pose de aparicion por defecto (0, 0, 0).
+scenarios:
+- name: aleatorio_1
+  description: par aleatorio validado
+  start:
+  - 0.0
+  - 0.0
+  - 0.0
+  goal:
+  - -7.84
+  - 0.16
+  ref_length: 7.91
+  timeout: 132.0
+- name: aleatorio_2
+  description: par aleatorio validado
+  start:
+  - 0.0
+  - 0.0
+  - 0.0
+  goal:
+  - -2.0
+  - -3.8
+  ref_length: 4.59
+  timeout: 93.0
+- name: aleatorio_3
+  description: par aleatorio validado
+  start:
+  - -9.76
+  - -5.2
+  - -0.21
+  goal:
+  - -9.04
+  - 0.76
+  ref_length: 6.3
+  timeout: 113.0
+- name: aleatorio_4
+  description: par aleatorio validado
+  start:
+  - 6.36
+  - 4.44
+  - 0.81
+  goal:
+  - 11.28
+  - 5.88
+  ref_length: 5.48
+  timeout: 104.0
+- name: aleatorio_5
+  description: par aleatorio validado
+  start:
+  - -7.08
+  - -0.88
+  - -3.07
+  goal:
+  - -1.44
+  - -3.2
+  ref_length: 6.56
+  timeout: 116.0

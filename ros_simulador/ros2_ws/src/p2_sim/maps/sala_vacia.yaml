@@ -1,0 +1,11 @@
+# Sala vacia de 7 x 9 m (vertical): ir recto, en diagonal y girar.
+image: sala_vacia.pgm
+mode: trinary
+resolution: 0.05
+origin:
+- 0.0
+- 0.0
+- 0.0
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.25

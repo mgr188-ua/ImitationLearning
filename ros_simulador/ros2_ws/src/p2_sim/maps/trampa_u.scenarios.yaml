@@ -1,0 +1,35 @@
+# Obstaculo en U abierto hacia abajo, entre origen y meta: minimo local.
+scenarios:
+- name: dentro_de_la_u
+  description: 'la recta entra en la U: esperable que se atasque (limite del modelo)'
+  start:
+  - 4.6
+  - 1.5
+  - 1.5708
+  goal:
+  - 4.6
+  - 8.8
+  ref_length: 8.79
+  timeout: 142.0
+- name: por_el_lado
+  description: 'control: misma distancia sin la U'
+  start:
+  - 1.5
+  - 1.5
+  - 1.5708
+  goal:
+  - 1.5
+  - 8.8
+  ref_length: 7.3
+  timeout: 125.0
+- name: diagonal
+  description: la recta roza un brazo de la U
+  start:
+  - 7.8
+  - 1.5
+  - 1.5708
+  goal:
+  - 1.2
+  - 6.0
+  ref_length: 8.68
+  timeout: 141.0

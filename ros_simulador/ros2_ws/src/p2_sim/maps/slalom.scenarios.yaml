@@ -1,0 +1,24 @@
+# Pasillo de 13 x 5 m con cuatro mamparas alternas (huecos de 1.4 m).
+scenarios:
+- name: slalom
+  description: zigzag entre las cuatro mamparas
+  start:
+  - 1.0
+  - 2.5
+  - 0.0
+  goal:
+  - 12.0
+  - 2.5
+  ref_length: 16.18
+  timeout: 227.0
+- name: dos_mamparas
+  description: solo las dos primeras
+  start:
+  - 1.0
+  - 2.5
+  - 0.0
+  goal:
+  - 6.5
+  - 2.5
+  ref_length: 8.09
+  timeout: 134.0

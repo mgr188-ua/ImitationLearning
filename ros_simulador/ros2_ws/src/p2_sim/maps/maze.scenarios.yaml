@@ -1,0 +1,57 @@
+# Escenarios para el mapa base maze del TurtleBot 4. El primero parte de la pose de aparicion por defecto (0, 0, 0).
+scenarios:
+- name: aleatorio_1
+  description: par aleatorio validado
+  start:
+  - 0.0
+  - 0.0
+  - 0.0
+  goal:
+  - -1.12
+  - -7.86
+  ref_length: 8.82
+  timeout: 142.0
+- name: aleatorio_2
+  description: par aleatorio validado
+  start:
+  - 0.0
+  - 0.0
+  - 0.0
+  goal:
+  - -6.1
+  - 6.75
+  ref_length: 9.55
+  timeout: 151.0
+- name: aleatorio_3
+  description: par aleatorio validado
+  start:
+  - -5.22
+  - 6.48
+  - -0.87
+  goal:
+  - -3.96
+  - 2.11
+  ref_length: 4.93
+  timeout: 97.0
+- name: aleatorio_4
+  description: par aleatorio validado
+  start:
+  - 5.3
+  - -2.49
+  - -1.11
+  goal:
+  - -1.65
+  - -5.88
+  ref_length: 9.39
+  timeout: 149.0
+- name: aleatorio_5
+  description: par aleatorio validado
+  start:
+  - -3.93
+  - 2.01
+  - 1.11
+  goal:
+  - -7.83
+  - 8.76
+  ref_length: 8.35
+  timeout: 137.0
