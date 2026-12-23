@@ -1,0 +1,183 @@
+COMANDOS DEL PROYECTO (ejecutar desde la carpeta il_dataset)
+=============================================================
+
+0. PREPARAR
+-----------
+cd ~/Descargas/il_dataset
+xhost +local:docker                 # repetir si se reinicia el servidor X
+docker build -t il-collector .      # solo si cambia el Dockerfile
+
+
+1. GENERAR MUNDOS GAZEBO DESDE LOS MAPAS 2D (mapas/*.yaml -> worlds/)
+---------------------------------------------------------------------
+docker run --rm --user developer -v $PWD:/work il-collector bash -c \
+  'python3 /work/pgm_to_world.py /work/mapas/*.yaml'
+
+# un solo mapa
+docker run --rm --user developer -v $PWD:/work il-collector bash -c \
+  'python3 /work/pgm_to_world.py /work/mapas/oficina.yaml'
+
+
+2. RECOLECCION EN LOS MAPAS 2D (todos, en segundo plano)
+--------------------------------------------------------
+# hasta 5000 muestras por mapa; al final une todo en data/dataset_mapas.npz
+docker rm -f il_maps
+docker run -d --name il_maps --user developer --shm-size=2g \
+  --gpus all --device /dev/dri \
+  --env DISPLAY=$DISPLAY --env QT_X11_NO_MITSHM=1 \
+  --env NVIDIA_DRIVER_CAPABILITIES=all \
+  --env __NV_PRIME_RENDER_OFFLOAD=1 --env __GLX_VENDOR_LIBRARY_NAME=nvidia \
+  --volume /tmp/.X11-unix:/tmp/.X11-unix:rw -v $PWD:/work \
+  -e RENDER=host -e IMAGES=1 -e TARGET_SAMPLES=5000 \
+  il-collector bash /work/run_maps.sh
+
+# Variables opcionales (anadir con -e antes de il-collector):
+#   -e TOTAL_MINUTES=180            tiempo total, repartido entre los mapas
+#   -e MAX_MINUTES=15               limite por mapa (en vez de TOTAL_MINUTES)
+#   -e MAPS="oficina slalom"        solo estos mapas
+#   -e EXTRA="--episodes 3"         3 episodios por mapa (prueba corta)
+#   -e RENDER=xvfb                  sin pantalla, CPU (unas 10 veces mas lento)
+
+
+3. RECOLECCION EN UN SOLO MAPA
+------------------------------
+docker rm -f il_maps
+docker run -d --name il_maps --user developer --shm-size=2g \
+  --gpus all --device /dev/dri \
+  --env DISPLAY=$DISPLAY --env QT_X11_NO_MITSHM=1 \
+  --env NVIDIA_DRIVER_CAPABILITIES=all \
+  --env __NV_PRIME_RENDER_OFFLOAD=1 --env __GLX_VENDOR_LIBRARY_NAME=nvidia \
+  --volume /tmp/.X11-unix:/tmp/.X11-unix:rw -v $PWD:/work \
+  -e RENDER=host -e IMAGES=1 -e WORLD=oficina -e EXTRA="--episodes 2" \
+  il-collector bash /work/run_collection.sh
+
+
+4. RECOLECCION EN WAREHOUSE (la original, 50000 muestras)
+---------------------------------------------------------
+docker rm -f il
+docker run -d --name il --user developer --shm-size=2g \
+  --gpus all --device /dev/dri \
+  --env DISPLAY=$DISPLAY --env QT_X11_NO_MITSHM=1 \
+  --env NVIDIA_DRIVER_CAPABILITIES=all \
+  --env __NV_PRIME_RENDER_OFFLOAD=1 --env __GLX_VENDOR_LIBRARY_NAME=nvidia \
+  --volume /tmp/.X11-unix:/tmp/.X11-unix:rw -v $PWD:/work \
+  -e RENDER=host -e TARGET_SAMPLES=50000 -e IMAGES=1 \
+  il-collector bash /work/run_collection.sh
+
+
+5. SEGUIMIENTO Y CONTROL
+------------------------
+tail -f logs/maps.log               # que mapa va
+tail -f logs/collector.log          # episodios
+docker ps                           # contenedor en marcha
+docker logs -f il_maps              # salida del contenedor
+docker stop il_maps                 # parar (los episodios guardados se conservan)
+docker rm il_maps                   # borrar el contenedor ya parado
+ls data/maps/*/episodes/ep_*.npz | wc -l    # episodios guardados
+
+
+6. UNIR DATASETS A MANO
+-----------------------
+# solo los mapas 2D (sin warehouse)
+python3 merge_datasets.py data/maps/*/episodes/ep_*.npz --output data/dataset_mapas.npz
+
+# un solo mapa
+python3 merge_datasets.py data/maps/oficina/episodes/ep_*.npz --output data/maps/oficina/dataset.npz
+
+# mapas 2D + warehouse
+python3 merge_datasets.py data/maps/*/episodes/ep_*.npz data/episodes/ep_*.npz --output data/dataset_todo.npz
+
+
+7. VER EL RECORRIDO (imagen PNG)
+--------------------------------
+docker run --rm --user developer -v $PWD:/work il-collector bash -c \
+  'cd /work && python3 plot_path.py data/maps/oficina/episodes/ep_00002.npz'
+
+# desde el dataset unido (hay que dar mapa y episodio)
+docker run --rm --user developer -v $PWD:/work il-collector bash -c \
+  'cd /work && python3 plot_path.py data/dataset_mapas.npz --map oficina --episode oficina/ep_00002'
+
+# otra ruta de salida
+#   --output ruta.png
+
+
+8. VIDEO DEL RECORRIDO (mapa + camara + v/w)
+--------------------------------------------
+docker run --rm --user developer -v $PWD:/work il-collector bash -c \
+  'cd /work && python3 video_path.py data/maps/oficina/episodes/ep_00002.npz'
+
+# mas rapido: --step 2 --fps 20
+docker run --rm --user developer -v $PWD:/work il-collector bash -c \
+  'cd /work && python3 video_path.py data/maps/oficina/episodes/ep_00002.npz --step 2 --fps 20'
+
+# desde el dataset unido
+docker run --rm --user developer -v $PWD:/work il-collector bash -c \
+  'cd /work && python3 video_path.py data/dataset_mapas.npz --map oficina --episode oficina/ep_00002'
+
+
+9. COMPROBAR UN DATASET
+-----------------------
+python3 -c "
+import numpy as np
+d = np.load('data/dataset_mapas.npz')
+for k in d.files: print(k, d[k].shape, d[k].dtype)
+for m in np.unique(d['map']): print(m, (d['map'] == m).sum())
+"
+
+
+10. MAPAS ALEATORIOS (para que el modelo generalice)
+----------------------------------------------------
+# TODO EN UNO (8 h): genera 120 mapas, crea los mundos y recolecta 4 min por mapa
+docker rm -f il_gen
+docker run -d --name il_gen --user developer --shm-size=2g \
+  --gpus all --device /dev/dri \
+  --env DISPLAY=$DISPLAY --env QT_X11_NO_MITSHM=1 \
+  --env NVIDIA_DRIVER_CAPABILITIES=all \
+  --env __NV_PRIME_RENDER_OFFLOAD=1 --env __GLX_VENDOR_LIBRARY_NAME=nvidia \
+  --volume /tmp/.X11-unix:/tmp/.X11-unix:rw -v $PWD:/work \
+  -e RENDER=host -e IMAGES=0 -e MAPS=gen -e TOTAL_MINUTES=480 -e MAX_RESTARTS=2 \
+  -e EXTRA="--episodes 5 --perturb-prob 0.1 --max-perturb 5" \
+  -e ALL=/work/data/dataset_gen_all.npz \
+  il-collector bash -c 'cd /work && python3 gen_maps.py --n 120 --seed 0 \
+    && python3 pgm_to_world.py mapas_gen/rand_*.yaml && bash run_maps.sh'
+
+# Seguimiento:  tail -f logs/maps.log   |   grep -c success logs/collector.log
+# Parar antes:  docker stop il_gen   (lo guardado se conserva; luego unir con d)
+
+# --- o paso a paso: ---
+# a) generar N mapas 2D aleatorios (rooms/corridors/clutter/maze) en mapas_gen/ (ver mapas_gen/preview.png)
+docker run --rm --user developer -v $PWD:/work il-collector bash -c \
+  'cd /work && python3 gen_maps.py --n 120 --seed 0'
+
+# b) convertirlos a mundos Gazebo (worlds/rand_XXX.*)
+docker run --rm --user developer -v $PWD:/work il-collector bash -c \
+  'python3 /work/pgm_to_world.py /work/mapas_gen/rand_*.yaml'
+
+# c) recoleccion de 8 h en todos los rand_* con perturbaciones (DART), sin imagenes
+docker rm -f il_gen
+docker run -d --name il_gen --user developer --shm-size=2g \
+  --gpus all --device /dev/dri \
+  --env DISPLAY=$DISPLAY --env QT_X11_NO_MITSHM=1 \
+  --env NVIDIA_DRIVER_CAPABILITIES=all \
+  --env __NV_PRIME_RENDER_OFFLOAD=1 --env __GLX_VENDOR_LIBRARY_NAME=nvidia \
+  --volume /tmp/.X11-unix:/tmp/.X11-unix:rw -v $PWD:/work \
+  -e RENDER=host -e IMAGES=0 -e MAPS=gen -e TOTAL_MINUTES=480 -e MAX_RESTARTS=2 \
+  -e EXTRA="--episodes 5 --perturb-prob 0.1 --max-perturb 5" \
+  -e ALL=/work/data/dataset_gen_all.npz \
+  il-collector bash /work/run_maps.sh
+
+# Opciones de perturbacion (en EXTRA):
+#   --perturb-prob 0.1    probabilidad por segundo de desviar el robot
+#   --perturb-time 1.5    duracion de la desviacion (s)
+#   --max-perturb 5       maximo por episodio (por defecto 3)
+
+# d) unir con validacion por MAPAS NO VISTOS (train = rand_*, val = los 9 de evaluacion)
+python3 merge_datasets.py data/maps/*/episodes/ep_*.npz --output data/dataset_gen.npz \
+  --val-maps sala_vacia puerta estrecho slalom obstaculos trampa_u pasillo_l pasillo_s oficina
+
+
+11. LIMPIEZA
+------------
+docker rm -f il il_maps il_gen il_test   # borrar contenedores
+rm -rf data/maps/oficina            # borrar los datos de un mapa para empezar de cero
+rm -f /dev/shm/fastrtps_*           # restos de DDS (el script ya lo hace solo)
