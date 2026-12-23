@@ -1,0 +1,16 @@
+{
+  "dataset": "dataset_gen_all.npz",
+  "size_bytes": 257785799,
+  "sha256": "3ca116a3d403b2a7c1b6ec2545b398ec70fc11e832fbfaf0f329dfca2b4094f3",
+  "training_from_scratch": true,
+  "seed": 42,
+  "excluded_datasets": [
+    "dataset_v1.npz",
+    "dataset_mapas.npz"
+  ],
+  "previous_artifacts_backup": "historico_entrenamientos\\20261210_201829",
+  "status": "completed",
+  "best_epoch": 5,
+  "epochs_completed": 17,
+  "policy_sha256": "5e0d4f9d8c510d1a1be7299cce6fa757b57b6976d9eb44c683d78fdbf9a0917c"
+}
